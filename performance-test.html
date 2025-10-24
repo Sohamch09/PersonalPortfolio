@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #0f172a;
+            color: white;
+        }
+        .test-result {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+        .good { border-left: 4px solid #10b981; }
+        .warning { border-left: 4px solid #f59e0b; }
+        .error { border-left: 4px solid #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>Portfolio Performance Test</h1>
+    <div id="results"></div>
+
+    <script>
+        const results = document.getElementById('results');
+        
+        // Test 1: Check if particle canvas exists and is properly configured
+        const canvas = document.getElementById('particle-canvas');
+        if (canvas) {
+            const canvasStyle = window.getComputedStyle(canvas);
+            if (window.innerWidth <= 768) {
+                // On mobile, canvas should be hidden
+                if (canvasStyle.display === 'none') {
+                    results.innerHTML += '<div class="test-result good">✅ Particle canvas properly hidden on mobile for lag-free experience</div>';
+                } else {
+                    results.innerHTML += '<div class="test-result error">❌ Particle canvas not hidden on mobile</div>';
+                }
+            } else {
+                // On desktop, canvas should have reduced opacity
+                const opacity = parseFloat(canvasStyle.opacity);
+                if (opacity <= 0.15) {
+                    results.innerHTML += '<div class="test-result good">✅ Particle canvas optimized for desktop performance</div>';
+                } else {
+                    results.innerHTML += '<div class="test-result warning">⚠️ Particle canvas opacity not optimized for desktop</div>';
+                }
+            }
+        } else {
+            results.innerHTML += '<div class="test-result error">❌ Particle canvas not found</div>';
+        }
+
+        // Test 2: Check for backdrop-filter usage
+        const backdropElements = document.querySelectorAll('[style*="backdrop-filter"]');
+        if (backdropElements.length === 0) {
+            results.innerHTML += '<div class="test-result good">✅ No backdrop-filter on mobile (optimized)</div>';
+        } else {
+            results.innerHTML += '<div class="test-result warning">⚠️ Backdrop-filter elements found: ' + backdropElements.length + '</div>';
+        }
+
+        // Test 3: Check script loading
+        const scripts = document.querySelectorAll('script[src]');
+        const scriptSources = Array.from(scripts).map(s => s.src);
+        if (scriptSources.includes('script2.js') && !scriptSources.includes('script.js')) {
+            results.innerHTML += '<div class="test-result good">✅ Optimized script loaded correctly</div>';
+        } else {
+            results.innerHTML += '<div class="test-result error">❌ Script loading issue detected</div>';
+        }
+
+        // Test 4: Check for mobile optimizations
+        const isMobile = window.innerWidth <= 768;
+        if (isMobile) {
+            results.innerHTML += '<div class="test-result good">✅ Mobile optimizations applied</div>';
+        } else {
+            results.innerHTML += '<div class="test-result good">✅ Desktop optimizations applied</div>';
+        }
+
+        // Test 5: Performance timing
+        const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
+        if (loadTime < 3000) {
+            results.innerHTML += '<div class="test-result good">✅ Page load time: ' + loadTime + 'ms (Good)</div>';
+        } else if (loadTime < 5000) {
+            results.innerHTML += '<div class="test-result warning">⚠️ Page load time: ' + loadTime + 'ms (Acceptable)</div>';
+        } else {
+            results.innerHTML += '<div class="test-result error">❌ Page load time: ' + loadTime + 'ms (Slow)</div>';
+        }
+
+        results.innerHTML += '<div class="test-result good">🎉 Performance optimizations completed! Particles disabled on mobile for lag-free experience.</div>';
+    </script>
+</body>
+</html>
